@@ -33,7 +33,7 @@ $(BUILD_DIR)/%.o: src/c/%.c | dirs
 
 build: dirs $(OBJ_C)
 	@if [ -n "$(OBJ_C)" ]; then \
-		$(CC) $(SHLIB_FLAGS) $(OBJ_C) $(LDFLAGS) -o $(TARGET_LIB); \
+		$(CC) $(SHLIB_FLAGS) $(OBJ_C) $(LDFLAGS) -o $(TARGET_LIB) && \
 		echo "Built $(TARGET_LIB)"; \
 	else \
 		echo "No C sources compiled yet."; \
