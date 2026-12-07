@@ -275,6 +275,9 @@ def cmd_test(args) -> int:
 
     # Discover and run python test files in tst/
     test_files = [f for f in os.listdir(test_dir) if f.startswith("test_") and f.endswith(".py")] if os.path.exists(test_dir) else []
+    if not test_files:
+        print("FAIL: No test suites found in tst/.", file=sys.stderr)
+        return 1
     total_passed = 0
     total_failed = 0
 
