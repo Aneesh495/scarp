@@ -1,6 +1,6 @@
 # scarp
 
-A high-throughput seismic early warning, distributed waveform telemetry processor, and real-time earthquake rupture kinematic inversion engine in Limbo with C11 SIMD acceleration and Styx/9P synthetic filesystem architecture.
+A research prototype for seismic signal processing, distributed waveform telemetry, and earthquake rupture inversion in Limbo with C11 acceleration and a Styx/9P synthetic filesystem.
 
 ![Test Suite](https://img.shields.io/badge/tests-7%20passed-brightgreen.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
@@ -30,7 +30,9 @@ A high-throughput seismic early warning, distributed waveform telemetry processo
 
 ## 1. Overview and Core Philosophy
 
-`scarp` is an operational-grade earthquake early warning (EEW) and finite-fault kinematic inversion engine designed for sub-second alert latency. The core architectural heart is written in Limbo, utilizing Communicating Sequential Processes (CSP) micro-threads, typed buffered channels, and a Plan 9 / Inferno Styx (9P2000) synthetic file system interface.
+`scarp` explores earthquake early warning (EEW) and finite-fault kinematic inversion algorithms. The Limbo design uses Communicating Sequential Processes (CSP), typed buffered channels, and a Plan 9 / Inferno Styx (9P2000) synthetic filesystem.
+
+**Research only.** The automated `make test` job covers the C and Python research suites. It does not validate an operational alerting system, the end-to-end Limbo deployment, or any alert-delivery latency guarantee. Do not use this project for emergency alerts or safety decisions.
 
 When destructive earthquakes occur, primary compressional waves ($P$-waves) travel through the Earth's crust at approximately $6.0\text{ km/s}$, followed by destructive shear waves ($S$-waves) and surface waves traveling at $3.5\text{ km/s}$. Electronic telemetry travels at near the speed of light ($300,000\text{ km/s}$). By detecting P-waves within milliseconds of arrival at near-source stations, `scarp` computes the hypocenter, inverts for moment magnitude ($M_w$), evaluates finite-fault directivity Doppler shifts, and synthesizes 2D Ground Motion Prediction fields (ShakeMap) to deliver vital warning countdowns to urban centers before destructive shaking arrives.
 
