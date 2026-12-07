@@ -56,4 +56,4 @@ doctor:
 	$(PYTHON) tools/scarp_cli.py doctor
 
 clean:
-	rm -rf $(BUILD_DIR) $(BIN_DIR) *.log
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
