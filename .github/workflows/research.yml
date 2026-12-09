@@ -18,3 +18,16 @@ jobs:
           persist-credentials: false
       - name: Build native research library and run verification suites
         run: make test
+      - name: Check the doctor distinguishes loading from file presence
+        run: |
+          make doctor
+          probe="$(mktemp -d)"
+          trap 'rm -rf "$probe"' EXIT
+          mkdir -p "$probe/tools" "$probe/build"
+          cp tools/scarp_cli.py "$probe/tools/"
+          printf 'not a shared library
+' > "$probe/build/libscarp_fast.so"
+          status=0
+          python3 "$probe/tools/scarp_cli.py" doctor > "$probe/doctor.log" || status=$?
+          test "$status" -eq 1
+          grep -F 'FAILED (Could not load)' "$probe/doctor.log"
