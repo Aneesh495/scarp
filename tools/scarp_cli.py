@@ -40,8 +40,13 @@ def cmd_doctor(args) -> int:
     print(f"Repository Root:  {REPO_ROOT}")
 
     # Check shared library
-    lib_exists = os.path.exists(LIB_PATH)
-    status_lib = "OK (Loaded)" if lib_exists else "MISSING (Run 'make build')"
+    if not os.path.exists(LIB_PATH):
+        loaded = False
+        status_lib = "MISSING (Run 'make build')"
+    else:
+        loaded = get_c_library() is not None
+        status_lib = "OK (Loaded)" if loaded else "FAILED (Could not load)"
+    lint_ok = True
     print(f"C Accelerator:    {status_lib} -> {LIB_PATH}")
 
     # Check Limbo source files
@@ -58,12 +63,13 @@ def cmd_doctor(args) -> int:
     if os.path.exists(linter_path):
         import subprocess
         res = subprocess.run([sys.executable, linter_path], capture_output=True, text=True)
-        lint_status = "PASS (0 forbidden dashes)" if res.returncode == 0 else "FAIL"
+        lint_ok = res.returncode == 0
+        lint_status = "PASS (0 forbidden dashes)" if lint_ok else "FAIL"
         print(f"Dash Linter:      {lint_status}")
 
     print("=" * 60)
     print("All core engine diagnostics completed.")
-    return 0
+    return 0 if loaded and lint_ok else 1
 
 
 def cmd_pick(args) -> int:
