@@ -25,8 +25,7 @@ jobs:
           trap 'rm -rf "$probe"' EXIT
           mkdir -p "$probe/tools" "$probe/build"
           cp tools/scarp_cli.py "$probe/tools/"
-          printf 'not a shared library
-' > "$probe/build/libscarp_fast.so"
+          echo 'not a shared library' > "$probe/build/libscarp_fast.so"
           status=0
           python3 "$probe/tools/scarp_cli.py" doctor > "$probe/doctor.log" || status=$?
           test "$status" -eq 1
