@@ -39,7 +39,7 @@ build: dirs $(OBJ_C)
 		$(CC) $(SHLIB_FLAGS) $(OBJ_C) $(LDFLAGS) -o $(TARGET_LIB) && \
 		echo "Built $(TARGET_LIB)"; \
 	else \
-		echo "No C sources compiled yet."; \
+		echo "No native C sources found under src/c; cannot build $(TARGET_LIB)." >&2; exit 1; \
 	fi
 
 test: build
