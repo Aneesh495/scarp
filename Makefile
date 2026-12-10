@@ -17,6 +17,7 @@ BUILD_DIR := build
 BIN_DIR := bin
 SRC_C := $(wildcard src/c/*.c)
 OBJ_C := $(patsubst src/c/%.c,$(BUILD_DIR)/%.o,$(SRC_C))
+DEP_C := $(OBJ_C:.o=.d)
 TARGET_LIB := $(BUILD_DIR)/libscarp_fast.$(SHLIB_EXT)
 
 PYTHON ?= python3
@@ -29,7 +30,9 @@ dirs:
 	@mkdir -p $(BUILD_DIR) $(BIN_DIR)
 
 $(BUILD_DIR)/%.o: src/c/%.c | dirs
-	$(CC) $(CFLAGS) -Iinclude -Isrc/c -c $< -o $@
+	$(CC) $(CFLAGS) -Iinclude -Isrc/c -MMD -MP -c $< -o $@
+
+-include $(DEP_C)
 
 build: dirs $(OBJ_C)
 	@if [ -n "$(OBJ_C)" ]; then \
