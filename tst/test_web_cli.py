@@ -1,0 +1,34 @@
+"""Verify the local web launcher without opening a real listener or browser."""
+
+import contextlib
+import http.server
+import io
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import scarp_cli
+
+
+class WebCliTest(unittest.TestCase):
+    def test_prints_assigned_port_and_binds_loopback(self):
+        server = MagicMock()
+        server.server_address = ("127.0.0.1", 34567)
+        output = io.StringIO()
+        with patch("socketserver.TCPServer") as create, \
+             patch("webbrowser.open") as open_browser, \
+             contextlib.redirect_stdout(output):
+            create.return_value.__enter__.return_value = server
+            result = scarp_cli.cmd_web(SimpleNamespace(port=0, no_open=False))
+        self.assertEqual(result, 0)
+        self.assertIn("http://127.0.0.1:34567", output.getvalue())
+        self.assertEqual(create.call_args.args[0], ("127.0.0.1", 0))
+        open_browser.assert_called_once_with("http://127.0.0.1:34567")
+        server.serve_forever.assert_called_once()
+
+
+if __name__ == "__main__":
+    unittest.main()
