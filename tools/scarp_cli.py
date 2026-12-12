@@ -307,15 +307,14 @@ def cmd_web(args) -> int:
     """Launch local HTTP server to host the interactive web workbench."""
     import http.server
     import socketserver
+    from functools import partial
     import webbrowser
 
     port = args.port
     web_dir = os.path.join(REPO_ROOT, "web")
-    os.chdir(web_dir)
-
-    Handler = http.server.SimpleHTTPRequestHandler
-    with socketserver.TCPServer(("", port), Handler) as httpd:
-        url = f"http://127.0.0.1:{port}"
+    handler = partial(http.server.SimpleHTTPRequestHandler, directory=web_dir)
+    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+        url = f"http://127.0.0.1:{httpd.server_address[1]}"
         print(f"Serving scarp Web Workbench at {url} (Ctrl+C to stop)...")
         if not args.no_open:
             webbrowser.open(url)
