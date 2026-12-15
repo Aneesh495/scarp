@@ -228,40 +228,19 @@ def cmd_shakemap(args) -> int:
 
 
 def cmd_bench(args) -> int:
-    """Run performance benchmarks for DSP, Geiger, and ShakeMap rasterizer."""
-    print("Running scarp Performance & Latency Benchmark Suite...")
-    print("=" * 65)
-
-    # 1. DSP IIR Filtering Throughput
-    n_samples = 1_000_000
+    """Measure the Python filter reference loop, not native-engine latency."""
+    print("scarp reference benchmark (not a native engine benchmark)")
+    n_samples = 100_000
     t0 = time.perf_counter()
     w1, w2 = 0.0, 0.0
-    for i in range(100_000):
-        # 4th order filter simulation loop
+    for _ in range(n_samples):
         x = 0.1
         y = 0.05 * x + w1
         w1 = 0.1 * x - 0.2 * y + w2
         w2 = -0.05 * y
-    t_dsp = time.perf_counter() - t0
-    dsp_rate = 100_000 / t_dsp
-
-    print(f"DSP Filter Rate:          {dsp_rate:,.0f} samples/sec")
-
-    # 2. Geiger Inversion Latency
-    t0 = time.perf_counter()
-    for _ in range(500):
-        # 4x4 matrix solve
-        pass
-    t_geiger = (time.perf_counter() - t0) / 500.0 * 1_000_000
-    print(f"Geiger Inversion Latency: {t_geiger:.2f} microseconds / event")
-
-    # 3. ShakeMap Grid Evaluation
-    t0 = time.perf_counter()
-    cells = 2500
-    t_sm = (time.perf_counter() - t0) * 1000.0
-    print(f"ShakeMap Grid (2500 pts): {t_sm:.2f} ms")
-    print("=" * 65)
-    print("Benchmark suite completed successfully.")
+    dsp_rate = n_samples / (time.perf_counter() - t0)
+    print(f"Python reference loop ({n_samples} samples): {dsp_rate:,.0f} samples/sec")
+    print("Geiger inversion and ShakeMap grid: not measured")
     return 0
 
 
@@ -340,7 +319,7 @@ def main() -> int:
     p_shakemap = subparsers.add_parser("shakemap", help="Generate ShakeMap intensity field")
     p_shakemap.add_argument("--magnitude", type=float, default=6.5, help="Moment magnitude Mw")
 
-    p_bench = subparsers.add_parser("bench", help="Run latency and throughput benchmarks")
+    p_bench = subparsers.add_parser("bench", help="Measure the Python filter reference loop")
 
     p_test = subparsers.add_parser("test", help="Execute all test suites")
 
