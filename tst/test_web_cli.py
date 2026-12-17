@@ -1,6 +1,7 @@
 """Verify the local web launcher without opening a real listener or browser."""
 
 import contextlib
+import errno
 import http.server
 import io
 import sys
@@ -14,6 +15,16 @@ import scarp_cli
 
 
 class WebCliTest(unittest.TestCase):
+    def test_failed_bind_has_a_clear_exit_without_opening_browser(self):
+        stderr = io.StringIO()
+        with patch("socketserver.TCPServer", side_effect=OSError(errno.EADDRINUSE, "Address already in use")), \
+             patch("webbrowser.open") as open_browser, contextlib.redirect_stderr(stderr):
+            status = scarp_cli.cmd_web(SimpleNamespace(port=8765, no_open=False))
+        self.assertEqual(status, 1)
+        self.assertIn("127.0.0.1:8765", stderr.getvalue())
+        self.assertIn("Address already in use", stderr.getvalue())
+        open_browser.assert_not_called()
+
     def test_prints_assigned_port_and_binds_loopback(self):
         server = MagicMock()
         server.server_address = ("127.0.0.1", 34567)

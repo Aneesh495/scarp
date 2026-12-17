@@ -292,7 +292,12 @@ def cmd_web(args) -> int:
     port = args.port
     web_dir = os.path.join(REPO_ROOT, "web")
     handler = partial(http.server.SimpleHTTPRequestHandler, directory=web_dir)
-    with socketserver.TCPServer(("127.0.0.1", port), handler) as httpd:
+    try:
+        server = socketserver.TCPServer(("127.0.0.1", port), handler)
+    except OSError as error:
+        print(f"Could not listen on 127.0.0.1:{port}: {error}", file=sys.stderr)
+        return 1
+    with server as httpd:
         url = f"http://127.0.0.1:{httpd.server_address[1]}"
         print(f"Serving scarp Web Workbench at {url} (Ctrl+C to stop)...")
         if not args.no_open:
