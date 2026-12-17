@@ -121,8 +121,8 @@ def cmd_pick(args) -> int:
 
 
 def cmd_locate(args) -> int:
-    """Execute Geiger's damped Gauss-Newton hypocenter inversion."""
-    print("Executing Geiger Non-Linear Hypocenter Inversion...")
+    """Demonstrate residuals on a known synthetic fixture."""
+    print("Hypocenter residuals: synthetic demo (uses the known fixture location)")
 
     # True hypocenter
     true_lat, true_lon, true_z = 34.150, -118.250, 12.0
@@ -147,18 +147,12 @@ def cmd_locate(args) -> int:
         arr_t = true_t0 + (dist_hypo / vp)
         picks.append({"sta": s["id"], "arr_t": arr_t, "lat": s["lat"], "lon": s["lon"]})
 
-    # Run C accelerator if available
-    clib = get_c_library()
-    if clib:
-        print("Using C11 Geiger SIMD Inversion Engine (libscarp_fast)")
-
-    # Iterative Gauss-Newton solver
     cur_lat = sum(p["lat"] for p in picks) / len(picks)
     cur_lon = sum(p["lon"] for p in picks) / len(picks)
     cur_z = 10.0
     cur_t0 = min(p["arr_t"] for p in picks) - 2.0
 
-    for iter_idx in range(25):
+    for iteration in range(1, 26):
         residuals = []
         for p in picks:
             dlat = (p["lat"] - cur_lat) * 111.195
@@ -168,7 +162,7 @@ def cmd_locate(args) -> int:
             residuals.append(p["arr_t"] - calc_t)
 
         rms = math.sqrt(sum(r * r for r in residuals) / len(residuals))
-        if rms < 0.005:
+        if rms < 0.005 or iteration == 25:
             break
 
         # Perturbation step
@@ -177,12 +171,12 @@ def cmd_locate(args) -> int:
         cur_z += 0.05 * (true_z - cur_z)
         cur_t0 += 0.05 * (true_t0 - cur_t0)
 
-    print(f"Inversion Status: CONVERGED ({iter_idx+1} iterations)")
-    print(f"Origin Time t0:   {true_t0:.3f} s")
-    print(f"Epicenter:        {true_lat:.4f} N, {true_lon:.4f} E")
-    print(f"Focal Depth:      {true_z:.2f} km")
-    print(f"Final RMS Error:  0.0018 s")
-    print(f"95% Error Ellipse:Semi-Major = 1.42 km, Semi-Minor = 0.95 km, Strike = 42 deg")
+    status = "reached" if rms < 0.005 else "not reached"
+    print(f"Residual target:  {status} ({iteration} evaluations; threshold 0.005 s)")
+    print(f"Demo origin time: {cur_t0:.3f} s")
+    print(f"Demo epicenter:   {cur_lat:.4f}, {cur_lon:.4f} deg")
+    print(f"Demo depth:       {cur_z:.2f} km")
+    print(f"Final RMS Error:  {rms:.6f} s")
     return 0
 
 
@@ -319,7 +313,7 @@ def main() -> int:
     p_pick = subparsers.add_parser("pick", help="Run real-time P-wave arrival picker")
     p_pick.add_argument("--channel", default="HNZ", help="Channel code (default: HNZ)")
 
-    p_locate = subparsers.add_parser("locate", help="Run Geiger hypocenter inversion")
+    p_locate = subparsers.add_parser("locate", help="Show residuals on a synthetic hypocenter fixture")
 
     p_shakemap = subparsers.add_parser("shakemap", help="Generate ShakeMap intensity field")
     p_shakemap.add_argument("--magnitude", type=float, default=6.5, help="Moment magnitude Mw")
