@@ -328,6 +328,8 @@ def main() -> int:
     p_web.add_argument("--no-open", action="store_true", help="Do not automatically open browser")
 
     args = parser.parse_args()
+    if args.command == "shakemap" and not math.isfinite(args.magnitude):
+        p_shakemap.error("magnitude must be finite")
     if not args.command:
         parser.print_help()
         return 0
