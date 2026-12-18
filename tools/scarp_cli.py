@@ -183,7 +183,7 @@ def cmd_locate(args) -> int:
 def cmd_shakemap(args) -> int:
     """Generate 2D ShakeMap ground motion grid and intensity contours."""
     mw = args.magnitude
-    print(f"Generating ShakeMap for M{mw:.1f} earthquake...")
+    print(f"Synthetic ShakeMap demo for M{mw:.1f} (not a live forecast)")
 
     center_lat, center_lon = 34.150, -118.250
     hypo_z = 12.0
@@ -197,7 +197,7 @@ def cmd_shakemap(args) -> int:
         ("San Fernando", 34.282, -118.439),
     ]
 
-    print("\nLocal Asset Intensity & Time-To-Impact Forecast:")
+    print("\nExample site intensity and travel time:")
     print("-" * 65)
     print(f"{'Target':<16} {'Dist (km)':<11} {'PGA (%g)':<11} {'PGV (cm/s)':<12} {'MMI':<7} {'TTI (s)':<8}")
     print("-" * 65)
