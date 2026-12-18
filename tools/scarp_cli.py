@@ -329,6 +329,8 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "shakemap" and not math.isfinite(args.magnitude):
         p_shakemap.error("magnitude must be finite")
+    if args.command == "web" and not 0 <= args.port <= 65535:
+        p_web.error("port must be between 0 and 65535")
     if not args.command:
         parser.print_help()
         return 0
