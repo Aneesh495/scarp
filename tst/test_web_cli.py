@@ -4,6 +4,7 @@ import contextlib
 import errno
 import http.server
 import io
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +16,19 @@ import scarp_cli
 
 
 class WebCliTest(unittest.TestCase):
+    def test_ports_outside_socket_range_are_usage_errors(self):
+        entry = Path(scarp_cli.__file__)
+        for value in (-1, 65536):
+            with self.subTest(port=value):
+                result = subprocess.run(
+                    [sys.executable, str(entry), "web", "--port", str(value), "--no-open"],
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("port must be between 0 and 65535", result.stderr)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(result.stdout, "")
+
     def test_failed_bind_has_a_clear_exit_without_opening_browser(self):
         stderr = io.StringIO()
         with patch("socketserver.TCPServer", side_effect=OSError(errno.EADDRINUSE, "Address already in use")), \
