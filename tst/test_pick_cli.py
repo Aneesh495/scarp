@@ -6,9 +6,21 @@ import unittest
 
 
 ENTRY = Path(__file__).resolve().parents[1] / "tools" / "scarp_cli.py"
+sys.path.insert(0, str(ENTRY.parent))
+from scarp_cli import first_sta_lta_trigger
 
 
 class PickCLI(unittest.TestCase):
+    def test_picker_reports_the_first_threshold_crossing_at_any_trace_position(self):
+        for onset in (100, 500, 900):
+            with self.subTest(onset=onset):
+                samples = [0.0] * 1000
+                samples[onset] = 1.0
+                self.assertEqual(first_sta_lta_trigger(samples, 100), onset)
+
+    def test_quiet_trace_does_not_trigger(self):
+        self.assertIsNone(first_sta_lta_trigger([0.0] * 1000, 100))
+
     def test_pick_labels_synthetic_data_and_reports_the_requested_channel(self):
         result = subprocess.run(
             [sys.executable, ENTRY, "pick", "--channel", "BHZ"],

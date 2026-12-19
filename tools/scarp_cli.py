@@ -72,6 +72,20 @@ def cmd_doctor(args) -> int:
     return 0 if loaded and lint_ok else 1
 
 
+def first_sta_lta_trigger(samples, sample_rate):
+    """Return the first STA/LTA crossing without using a known onset."""
+    sta, lta = 0.001, 0.001
+    c_sta = 1.0 / max(1, int(0.5 * sample_rate))
+    c_lta = 1.0 / max(1, int(5.0 * sample_rate))
+    for i, sample in enumerate(samples):
+        energy = sample * sample
+        sta = (1.0 - c_sta) * sta + c_sta * energy
+        lta = (1.0 - c_lta) * lta + c_lta * energy
+        if lta > 1e-12 and sta / lta >= 5.0:
+            return i
+    return None
+
+
 def cmd_pick(args) -> int:
     """Run the STA/LTA picker on a deterministic synthetic trace."""
     print("Synthetic P-wave picker demo (not live telemetry)")
@@ -94,26 +108,11 @@ def cmd_pick(args) -> int:
             val += amp
         samples.append(val)
 
-    # Simple STA/LTA evaluation
-    sta_len = int(0.5 * sample_rate)
-    lta_len = int(5.0 * sample_rate)
-    sta = 0.001
-    lta = 0.001
-    c_sta = 1.0 / sta_len
-    c_lta = 1.0 / lta_len
-
-    trigger_idx = -1
-    for i in range(n):
-        cf = samples[i] * samples[i]
-        sta = (1.0 - c_sta) * sta + c_sta * cf
-        lta = (1.0 - c_lta) * lta + c_lta * cf
-        ratio = sta / lta if lta > 1e-12 else 0.0
-        if ratio >= 5.0 and trigger_idx < 0 and i >= p_onset_sample - 5:
-            trigger_idx = i
+    trigger_idx = first_sta_lta_trigger(samples, sample_rate)
 
     print(f"Channel:          {args.channel}")
     print(f"Ground Truth P:   {p_onset_sample * dt:.3f} s")
-    if trigger_idx < 0:
+    if trigger_idx is None:
         print("Trigger Status:   NOT DETECTED")
     else:
         trigger_time_s = trigger_idx * dt
