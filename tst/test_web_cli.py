@@ -39,6 +39,19 @@ class WebCliTest(unittest.TestCase):
         self.assertIn("Address already in use", stderr.getvalue())
         open_browser.assert_not_called()
 
+    def test_readiness_line_is_flushed_before_blocking_in_server(self):
+        server = MagicMock()
+        server.server_address = ("127.0.0.1", 34567)
+        output = MagicMock(wraps=io.StringIO())
+
+        def serve():
+            output.flush.assert_called_once_with()
+
+        server.serve_forever.side_effect = serve
+        with patch("socketserver.TCPServer") as create, contextlib.redirect_stdout(output):
+            create.return_value.__enter__.return_value = server
+            self.assertEqual(scarp_cli.cmd_web(SimpleNamespace(port=0, no_open=True)), 0)
+
     def test_prints_assigned_port_and_binds_loopback(self):
         server = MagicMock()
         server.server_address = ("127.0.0.1", 34567)

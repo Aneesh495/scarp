@@ -293,7 +293,7 @@ def cmd_web(args) -> int:
         return 1
     with server as httpd:
         url = f"http://127.0.0.1:{httpd.server_address[1]}"
-        print(f"Serving scarp Web Workbench at {url} (Ctrl+C to stop)...")
+        print(f"Serving scarp Web Workbench at {url} (Ctrl+C to stop)...", flush=True)
         if not args.no_open:
             webbrowser.open(url)
         try:
