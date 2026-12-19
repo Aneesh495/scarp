@@ -73,8 +73,8 @@ def cmd_doctor(args) -> int:
 
 
 def cmd_pick(args) -> int:
-    """Simulate or execute real-time STA/LTA and Kurtosis arrival picker."""
-    print(f"Executing real-time P-wave arrival picker on {args.channel}...")
+    """Run the STA/LTA picker on a deterministic synthetic trace."""
+    print("Synthetic P-wave picker demo (not live telemetry)")
     sample_rate = 100.0
     duration_s = 20.0
     n = int(sample_rate * duration_s)
@@ -111,11 +111,15 @@ def cmd_pick(args) -> int:
         if ratio >= 5.0 and trigger_idx < 0 and i >= p_onset_sample - 5:
             trigger_idx = i
 
-    trigger_time_s = trigger_idx * dt if trigger_idx >= 0 else 0.0
-    print(f"Trigger Status:   DETECTED")
-    print(f"Station:          CI.PAS")
-    print(f"Ground Truth P:   5.000 s")
-    print(f"STA/LTA Pick:     {trigger_time_s:.3f} s (Error: {abs(trigger_time_s - 5.0)*1000:.1f} ms)")
+    print(f"Channel:          {args.channel}")
+    print(f"Ground Truth P:   {p_onset_sample * dt:.3f} s")
+    if trigger_idx < 0:
+        print("Trigger Status:   NOT DETECTED")
+    else:
+        trigger_time_s = trigger_idx * dt
+        error_ms = abs(trigger_idx - p_onset_sample) * dt * 1000
+        print("Trigger Status:   DETECTED")
+        print(f"STA/LTA Pick:     {trigger_time_s:.3f} s (Error: {error_ms:.1f} ms)")
     print(f"Peak Amplitude:   {max(abs(s) for s in samples):.4f} m/s^2")
     return 0
 
@@ -310,7 +314,7 @@ def main() -> int:
     # Subcommands
     subparsers.add_parser("doctor", help="Check system prerequisites and C dynamic libraries")
 
-    p_pick = subparsers.add_parser("pick", help="Run real-time P-wave arrival picker")
+    p_pick = subparsers.add_parser("pick", help="Demonstrate a P-wave picker on a synthetic trace")
     p_pick.add_argument("--channel", default="HNZ", help="Channel code (default: HNZ)")
 
     p_locate = subparsers.add_parser("locate", help="Show residuals on a synthetic hypocenter fixture")
