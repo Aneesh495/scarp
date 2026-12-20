@@ -288,6 +288,11 @@ def cmd_web(args) -> int:
 
     port = args.port
     web_dir = os.path.join(REPO_ROOT, "web")
+    index = os.path.join(web_dir, "index.html")
+    if not os.path.isfile(index):
+        print(f"Missing web workbench: {index}. Run from a complete scarp distribution.",
+              file=sys.stderr)
+        return 1
     handler = partial(http.server.SimpleHTTPRequestHandler, directory=web_dir)
     try:
         server = socketserver.TCPServer(("127.0.0.1", port), handler)

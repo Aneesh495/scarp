@@ -6,6 +6,7 @@ import http.server
 import io
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -28,6 +29,18 @@ class WebCliTest(unittest.TestCase):
                 self.assertIn("port must be between 0 and 65535", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
                 self.assertEqual(result.stdout, "")
+
+    def test_missing_workbench_does_not_claim_readiness(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(scarp_cli, "REPO_ROOT", tmp), \
+             patch("socketserver.TCPServer") as create, patch("webbrowser.open") as open_browser, \
+             contextlib.redirect_stderr(io.StringIO()) as stderr, \
+             contextlib.redirect_stdout(io.StringIO()) as stdout:
+            status = scarp_cli.cmd_web(SimpleNamespace(port=0, no_open=False))
+        self.assertEqual(status, 1)
+        self.assertIn("Missing web workbench", stderr.getvalue())
+        self.assertNotIn("Serving", stdout.getvalue())
+        create.assert_not_called()
+        open_browser.assert_not_called()
 
     def test_failed_bind_has_a_clear_exit_without_opening_browser(self):
         stderr = io.StringIO()
