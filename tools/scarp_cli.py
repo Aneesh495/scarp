@@ -253,12 +253,14 @@ def cmd_test(args) -> int:
 
     # Run check_em_dashes first
     linter_path = os.path.join(REPO_ROOT, "tools", "check_em_dashes.py")
-    if os.path.exists(linter_path):
-        import subprocess
-        res = subprocess.run([sys.executable, linter_path], capture_output=True, text=True)
-        if res.returncode != 0:
-            print(f"FAIL: Dash linter failed:\n{res.stdout}")
-            return 1
+    if not os.path.isfile(linter_path):
+        print(f"FAIL: Missing dash linter: {linter_path}", file=sys.stderr)
+        return 1
+    import subprocess
+    res = subprocess.run([sys.executable, linter_path], capture_output=True, text=True)
+    if res.returncode != 0:
+        print(f"FAIL: Dash linter failed:\n{res.stdout}{res.stderr}", file=sys.stderr)
+        return 1
 
     # Discover and run python test files in tst/
     test_files = [f for f in os.listdir(test_dir) if f.startswith("test_") and f.endswith(".py")] if os.path.exists(test_dir) else []
@@ -270,7 +272,6 @@ def cmd_test(args) -> int:
 
     for tf in sorted(test_files):
         path = os.path.join(test_dir, tf)
-        import subprocess
         res = subprocess.run([sys.executable, path], capture_output=True, text=True)
         if res.returncode == 0:
             print(f"  PASS: {tf}")
