@@ -46,7 +46,7 @@ def cmd_doctor(args) -> int:
     else:
         loaded = get_c_library() is not None
         status_lib = "OK (Loaded)" if loaded else "FAILED (Could not load)"
-    lint_ok = True
+    lint_ok = False
     print(f"C Accelerator:    {status_lib} -> {LIB_PATH}")
 
     # Check Limbo source files
@@ -57,6 +57,9 @@ def cmd_doctor(args) -> int:
 
     print(f"Limbo Modules:    {num_inc} interface definitions (.m)")
     print(f"Limbo Programs:   {num_limbo} implementations (.b)")
+    complete_sources = num_limbo > 0 and num_inc > 0
+    if not complete_sources:
+        print("Limbo source trees are incomplete.", file=sys.stderr)
 
     # Run em dash linter
     linter_path = os.path.join(REPO_ROOT, "tools", "check_em_dashes.py")
@@ -66,10 +69,12 @@ def cmd_doctor(args) -> int:
         lint_ok = res.returncode == 0
         lint_status = "PASS (0 forbidden dashes)" if lint_ok else "FAIL"
         print(f"Dash Linter:      {lint_status}")
+    else:
+        print("Dash linter is missing.", file=sys.stderr)
 
     print("=" * 60)
     print("All core engine diagnostics completed.")
-    return 0 if loaded and lint_ok else 1
+    return 0 if loaded and lint_ok and complete_sources else 1
 
 
 def first_sta_lta_trigger(samples, sample_rate):
