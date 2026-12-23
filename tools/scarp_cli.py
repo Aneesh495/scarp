@@ -79,10 +79,14 @@ def cmd_doctor(args) -> int:
 
 def first_sta_lta_trigger(samples, sample_rate):
     """Return the first STA/LTA crossing without using a known onset."""
+    if type(sample_rate) not in (int, float) or not math.isfinite(sample_rate) or sample_rate <= 0:
+        raise ValueError("sample rate must be finite and positive")
     sta, lta = 0.001, 0.001
     c_sta = 1.0 / max(1, int(0.5 * sample_rate))
     c_lta = 1.0 / max(1, int(5.0 * sample_rate))
     for i, sample in enumerate(samples):
+        if not math.isfinite(sample):
+            raise ValueError("Expected a finite sample")
         energy = sample * sample
         sta = (1.0 - c_sta) * sta + c_sta * energy
         lta = (1.0 - c_lta) * lta + c_lta * energy
