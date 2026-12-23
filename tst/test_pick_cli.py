@@ -18,6 +18,14 @@ class PickCLI(unittest.TestCase):
                 samples[onset] = 1.0
                 self.assertEqual(first_sta_lta_trigger(samples, 100), onset)
 
+    def test_invalid_sampling_rate_and_nonfinite_observations_are_rejected(self):
+        for rate in (0, -1, float("inf"), float("nan"), True):
+            with self.subTest(rate=rate), self.assertRaisesRegex(ValueError, "sample rate"):
+                first_sta_lta_trigger([0.0], rate)
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "finite sample"):
+                first_sta_lta_trigger([0.0, value, 1.0], 100)
+
     def test_quiet_trace_does_not_trigger(self):
         self.assertIsNone(first_sta_lta_trigger([0.0] * 1000, 100))
 
